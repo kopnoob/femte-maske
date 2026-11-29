@@ -73,6 +73,12 @@ function sjalSkisse(ferdig){
 }
 
 /* Formatet velges for hver oppskrift. hvorfor vises til kunden under tegningen. */
+/* Raden som fargeblokker. Trykk på en blokk legger tallet til masketelleren. */
+function radStripe(nr){
+  const seg=hjerteRad(nr);
+  return `<div class="stripe" aria-label="Fargeblokker i raden">${seg.map(([f,n])=>`<button data-w="st" data-a="${n}" class="${f==="gul"?"gul":"blaa"}" style="flex:${n} 1 0"><b>${n}</b> ${f==="gul"?"gult":"blått"}</button>`).join("")}</div><p class="ord">${nr%2?"← Oddetallsrad: leses fra høyre":"Partallsrad: leses fra venstre →"}. Trykk på en blokk når den er heklet.</p>`;
+}
+
 function diagram(r,antall){
   const sum=d=>antall(d).reduce((a,b)=>a+(b||0),0);
   if(r.id==="grytelapp") return ["Rutemønster (rutene)",rutemonster(antall(0).slice(1).reduce((a,b)=>a+(b||0),0)),"Følg rutene for hjertet. Teksten under sier det samme rad for rad."];

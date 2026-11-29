@@ -5,7 +5,9 @@ const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}ca
 /* Lagrede verdier med feil form forkastes, så de ikke kan stoppe siden */
 const obj=v=>v&&typeof v==="object"&&!Array.isArray(v);
 const readProgress=()=>Object.fromEntries(Object.entries(Object(read("fm-fremdrift",{}))).filter(([,s])=>obj(s)&&obj(s.parts)&&Array.isArray(s.hist)&&Object.values(s.parts).every(p=>obj(p)&&obj(p.notat)&&obj(p.flagg)&&Array.isArray(p.ledd))));
-const readImports=()=>{const v=read("fm-import",[]);return Array.isArray(v)?v.filter(r=>/^egen\d+$/.test(r?.id)&&typeof r.navn==="string"&&r.deler?.[0]?.enhet==="Rad"&&r.deler[0].steg?.every?.(x=>typeof x?.tekst==="string")):[]};
+const okRows=x=>x.fra===undefined?x.til===undefined:Number.isInteger(x.fra)&&Number.isInteger(x.til)&&x.til>=x.fra&&x.til-x.fra<500;
+const okText=v=>v===undefined||Array.isArray(v)&&v.every(t=>typeof t==="string");
+const readImports=()=>{const v=read("fm-import",[]);return Array.isArray(v)?v.filter(r=>/^egen\d+$/.test(r?.id)&&typeof r.navn==="string"&&okText(r.etter)&&r.deler?.length===1&&["Rad","Omg"].includes(r.deler[0]?.enhet)&&r.deler[0].steg?.every?.(x=>typeof x?.tekst==="string"&&okRows(x)&&okText(x.over))):[]};
 let progress=readProgress(), imports=readImports(), prefs={stor:0,venstre:false,...Object(read("fm-valg",{}))};
 prefs.stor=[0,1,2].includes(prefs.stor)?prefs.stor:0;
 addEventListener("storage",()=>{progress=readProgress();imports=readImports()});
@@ -15,6 +17,20 @@ const recipe=id=>find(id)||imports.find(r=>r.id===id);
 const state=id=>progress[id]||(progress[id]={del:0,parts:{},hist:[],sek:0});
 const partState=(s,d,k)=>s.parts[`${d}.${k}`]||(s.parts[`${d}.${k}`]={antall:[],steg:0,rep:0,st:0,ledd:[],notat:{},flagg:{}});
 const kopi=(s,d)=>(s.kopi||(s.kopi={}))[d]||0;
+let persisted=false;
+/* Merker når det sist ble jobbet, og ber nettleseren beholde dataene */
+function touched(s){s.sist=Date.now();if(!persisted){persisted=true;navigator.storage?.persist?.().catch(()=>{})}}
+/* Første uferdige del og nummer, med det brukeren sist jobbet på først */
+function nesteRad(r){
+  const s=progress[r.id]; if(!s) return "";
+  const order=r.deler.flatMap((p,d)=>Array.from({length:p.kopier},(_,k)=>[d,k]));
+  order.sort((a,b)=>((b[0]===s.del&&b[1]===kopi(s,b[0]))?1:0)-((a[0]===s.del&&a[1]===kopi(s,a[0]))?1:0));
+  for(const [d,k] of order){
+    const p=r.deler[d], a=s.parts[`${d}.${k}`]?.antall||[], i=p.steg.findIndex((x,j)=>(a[j]||0)<rows(x));
+    if(i>=0){const st=p.steg[i];return `${p.navn}${p.kopier>1?" nr. "+(k+1):""}, ${st.fra?p.enhet.toLowerCase()+" "+(st.fra+(a[i]||0)):"trinn "+(i+1)}`}
+  }
+  return "ferdig";
+}
 const rows=st=>st.til?st.til-st.fra+1:1;
 const label=(p,st)=>st.fra?`${p.enhet} ${st.fra}${st.til>st.fra?"–"+st.til:""}`:"Trinn";
 const target=(st,rad)=>typeof st.m==="function"?st.m((st.fra||1)+rad):st.m;
@@ -55,7 +71,7 @@ function act(name,arg){
     const m=target(st,ps.rad);
     if(m&&ps.st&&ps.st!==m) toast=`Du telte ${ps.st}, men oppskriften sier ${m}. Trykk Angre hvis du vil telle på nytt.`;
     ps.antall[ps.steg]=ps.rad+1;
-    clearRow(ps);
+    clearRow(ps); touched(s);
   }
   else if(name==="hopp"&&+arg!==ps.steg){snapshot(s);ps.antall=p.steg.map((x,i)=>i<+arg?rows(x):0);clearRow(ps)}
   else if(name==="neste-del"){const [i,c]=arg.split(".").map(Number);s.del=i;(s.kopi||(s.kopi={}))[i]=c;toast=""}
@@ -77,7 +93,7 @@ async function lockScreen(){
   catch{wake=null;wakeWanted=false;toast="Nettleseren tillot ikke å holde skjermen våken. Øk tiden for automatisk lås i innstillingene."}
   refresh();
 }
-const refresh=()=>{if(W)work();else if(A)drawSheet()};
+const refresh=()=>{if(W)work();else if(A){updateTools();if(toast)say(toast)}};
 function toggleWake(){
   wakeWanted=!wakeWanted;
   if(wakeWanted) lockScreen(); else {wake?.release();wake=null;refresh()}
@@ -86,7 +102,8 @@ document.addEventListener("visibilitychange",()=>{if((W||A)&&wakeWanted&&!wake&&
 setInterval(()=>{if((W||A)&&document.visibilityState==="visible"){const s=state((W||A).id);s.sek+=10;write("fm-fremdrift",progress);const el=document.getElementById("tid");if(el)el.textContent=tid(s.sek)}},10000);
 const tid=sek=>sek<3600?`${Math.floor(sek/60)} min`:`${Math.floor(sek/3600)} t ${Math.floor(sek%3600/60)} min`;
 
-let keyboard=false;
+let keyboard=false, settingsOpen=false;
+document.addEventListener("toggle",e=>{if(e.target.id==="innst")settingsOpen=e.target.open;if(e.target.id==="figur"&&!!prefs.figur!==e.target.open){prefs.figur=e.target.open;write("fm-valg",prefs)}},true);
 addEventListener("pointerdown",()=>keyboard=false,true);addEventListener("keydown",()=>keyboard=true,true);
 function work(){
   const {r,s,d,p,k,ps,st}=current(), n=total(p), a=done(p,ps);
@@ -104,6 +121,8 @@ function work(){
     <p class="instr">${ledd(st.tekst).map((t,i)=>`<span class="led${ps.ledd.includes(i)?" on":""}" role="button" tabindex="0" aria-pressed="${ps.ledd.includes(i)}" data-w="ledd" data-a="${i}">${forklar(t)}</span>`).join(" ")}</p>
     <p class="ord" id="ord" aria-live="polite">Trykk på et ledd når det er gjort. Trykk på en understreket forkortelse for forklaring.</p>
     ${hint?`<p class="hint"><strong>Husk:</strong> ${esc(hint)}</p>`:""}
+    ${r.id==="grytelapp"&&d===0&&nr?radStripe(nr):""}
+    ${r.importert?"":`<details id="figur"${prefs.figur?" open":""}><summary>Vis figur: ${diagram(r,antallFor(r,s))[0]}</summary><figure class="diagram">${diagram(r,antallFor(r,s))[1]}</figure></details>`}
     <div class="counters">
       ${st.rep?`<div class="counter"><span>Gjentakelser</span><output>${ps.rep}<small> av ${st.rep}</small></output><div><button data-w="rep" data-a="-1" aria-label="En gjentakelse mindre">−</button><button data-w="rep" data-a="1" aria-label="En gjentakelse til">+1</button></div></div>`:""}
       <div class="counter${m&&ps.st===m?" ok":m&&ps.st>m?" over":""}"><span>${st.enhetM?"Buer":"Masker"}</span><output>${ps.st}${m?`<small> av ${m}</small>`:""}</output><div><button data-w="st" data-a="-1" aria-label="Trekk fra 1">−</button><button data-w="st" data-a="1">+1</button><button data-w="st" data-a="5">+5</button></div></div>
@@ -112,16 +131,16 @@ function work(){
     <div class="tools"><button data-w="angre"${s.hist.length?"":" disabled"}>Angre</button><button data-w="flagg" aria-pressed="${!!ps.flagg[ps.steg]}">${ps.flagg[ps.steg]?"Merket":"Merk trinnet"}</button></div>
     <label class="notat">Notat til trinnet<textarea id="notat" rows="2">${esc(ps.notat[ps.steg]||"")}</textarea></label>`;
   }
-  app.innerHTML=`<div class="work size${prefs.stor}${prefs.venstre?" lefty":""}">
-    <div class="workhead"><a href="#${r.importert?"importer":"oppskrift-"+r.id}">← Tilbake</a>${r.importert?"":`<div class="mini">${art(r)}</div>`}<h1>${esc(r.navn)}</h1><span>Tid brukt: <span id="tid">${tid(s.sek)}</span></span></div>
-    <div class="toolbar"><a class="switch" href="#hekle-${r.id}">Vis hele arket</a><button data-w="vaken" aria-pressed="${!!wake}">${wake?"Skjermen holdes våken":"Hold skjermen våken"}</button><button data-w="stor">Tekststørrelse ${prefs.stor+1}/3</button><button data-w="venstre" aria-pressed="${prefs.venstre}">Venstrehendt oppsett</button></div>
-    ${r.deler.length>1?`<div class="toolbar">${r.deler.map((x,i)=>`<button data-w="del" data-a="${i}" aria-pressed="${i===d}">${esc(x.navn)}</button>`).join("")}</div>`:""}
-    ${p.kopier>1?`<div class="toolbar">${Array.from({length:p.kopier},(_,i)=>`<button data-w="kopi" data-a="${i}" aria-pressed="${i===k}">Nummer ${i+1} av ${p.kopier}</button>`).join("")}</div>`:""}
+  const valg=(r.deler.length>1?r.deler.map((x,i)=>`<button data-w="del" data-a="${i}" aria-pressed="${i===d}">${esc(x.navn)}</button>`).join(""):"")+(p.kopier>1?Array.from({length:p.kopier},(_,i)=>`<button data-w="kopi" data-a="${i}" aria-pressed="${i===k}">Nr. ${i+1}</button>`).join(""):"");
+  app.innerHTML=`<div class="work trinn size${prefs.stor}${prefs.venstre?" lefty":""}">
+    <div class="workhead"><a class="switch" href="#${r.importert?"importer":"oppskrift-"+r.id}">← Tilbake</a><div class="tittel">${r.importert?"":`<div class="mini">${art(r)}</div>`}<h1>${esc(r.navn)}</h1></div><a class="switch" href="#hekle-${r.id}">Hele arket</a></div>
+    <details id="innst"${settingsOpen?" open":""}><summary><span>Innstillinger · tid brukt <span id="tid">${tid(s.sek)}</span></span></summary><div class="toolbar"><button data-w="vaken" aria-pressed="${!!wake}">${wake?"Skjermen holdes våken":"Hold skjermen våken"}</button><button data-w="stor">Tekststørrelse ${prefs.stor+1}/3</button><button data-w="venstre" aria-pressed="${prefs.venstre}">Venstrehendt oppsett</button></div>
+    <p class="ord">Tastatur eller pedal: mellomrom, pil høyre eller Page Down = ferdig rad. Pil venstre eller Page Up = angre. Pil opp = +1 maske.</p></details>
+    ${valg?`<div class="toolbar">${valg}</div>`:""}
     <progress max="${n}" value="${a}" aria-label="Fremdrift i denne delen"></progress><p class="ord">${a} av ${n} ${p.steg.some(x=>x.fra)?"rader og trinn":"trinn"} i denne delen</p>
     ${toast?`<p class="hint" role="alert">${esc(toast)}</p>`:""}
     <div class="split"><section class="now">${now}</section>
     <ol class="list">${p.steg.map((x,i)=>`<li><button data-w="hopp" data-a="${i}" class="${i<ps.steg?"done":i===ps.steg?"cur":""}"${i===ps.steg?' aria-current="step"':""}><b>${label(p,x)}${ps.flagg[i]?" · merket":""}${ps.notat[i]?" · notat":""}</b>${esc(x.tekst)}</button></li>`).join("")}</ol></div>
-    <p class="ord">Tastatur eller pedal: mellomrom, pil høyre eller Page Down = ferdig rad. Pil venstre eller Page Up = angre. Pil opp = +1 maske.</p>
   </div>`;
   if(again&&keyboard) app.querySelector(again)?.focus({preventScroll:true});
   const list=app.querySelector(".list"), cur=list.querySelector(".cur");
@@ -131,7 +150,7 @@ function openWork(id){
   const r=recipe(id);
   if(!r||(!r.importert&&!owned.includes(id))) return false;
   if(W?.id!==id) toast="";
-  W=r; state(id).kopi||(state(id).kopi={}); work(); return true;
+  W=r; state(id).kopi||(state(id).kopi={}); state(id).vis="trinn"; work(); return true;
 }
 function closeWork(){W=null;wakeWanted=false;wake?.release();wake=null}
 
@@ -173,6 +192,22 @@ function suggest(lines){
   }
   return out;
 }
+/* «Rad 2–10» blir ni ruter. Linjer uten radnummer blir mellomtekst, med mindre ingen linjer har nummer. */
+const NUMMER=/^(rad|omg(?:ang)?|runde|row|rnd|round|r)\.?\s*(\d{1,4})(?:\s*[-–]\s*(\d{1,4}))?\s*[:.)]?\s*/i;
+function parseLines(lines,all){
+  const numbered=lines.some(l=>NUMMER.test(l)), steg=[]; let over=[], omg=0, rad=0;
+  for(const l of lines){
+    const m=l.match(NUMMER);
+    if(m){
+      const fra=+m[2], til=+(m[3]||m[2]);
+      /^(omg|runde|rnd|round)/i.test(m[1])?omg++:rad++;
+      const x=til>=fra&&til-fra<500?{tekst:l.slice(m[0].length)||l,fra,til}:{tekst:l};
+      if(over.length)x.over=over; over=[]; steg.push(x);
+    }else if(all||!numbered){const x={tekst:l};if(over.length)x.over=over;over=[];steg.push(x)}
+    else over.push(l);
+  }
+  return {steg,etter:over,enhet:omg>rad?"Omg":"Rad"};
+}
 function importView(){
   if(draft?.valg) return `<div class="narrow"><h2>Hvordan vil du hekle etter «${esc(draft.navn)}»?</h2>
     <div class="choice"><button data-imp="original"><strong>Originalsidene</strong>PDF-en slik den ser ut, med blyant, tusj og viskelær. Ingenting tolkes, så ingenting kan bli feil. Virker også med skannede sider og diagrammer.</button>
@@ -182,6 +217,7 @@ function importView(){
     <p class="note">Ett trinn per linje. Rett feil, slett linjer som ikke er trinn, og del opp linjer som har blitt slått sammen.</p>
     <label>Navn<input id="imp-navn" value="${esc(draft.navn)}"></label>
     <div class="two"><label>Trinn<textarea id="imp-steg" rows="18">${esc(draft.steg)}</textarea></label><label>Teksten slik den ble lest<textarea rows="18" readonly>${esc(draft.raw)}</textarea></label></div>
+    <label class="check"><input type="checkbox" id="imp-alle"> Gi også linjer uten radnummer en egen avkryssingsrute</label>
     <p id="imp-feil" role="alert"></p>
     <div class="actions"><button class="btn" data-imp="lagre">Lagre og start hekling</button><button class="btn ghost" data-imp="avbryt">Avbryt</button></div></div>`;
   return `<div class="narrow"><h2>Mine egne oppskrifter</h2>
@@ -213,10 +249,11 @@ document.addEventListener("click",e=>{
     const msg=document.getElementById("imp-feil");
     if(!steg.length){msg.textContent="Skriv minst ett trinn.";return}
     draft.navn=document.getElementById("imp-navn").value.trim()||"Min oppskrift";
-    saveImport(steg.map(tekst=>({tekst})),true);
+    const parsed=parseLines(steg,document.getElementById("imp-alle").checked);
+    saveImport(parsed.steg,true,parsed.etter,parsed.enhet);
   }
 });
-async function saveImport(steg,tolket){
+async function saveImport(steg,tolket,etter=[],enhet="Rad"){
   const d=draft; if(!d||d.lagrer) return; d.lagrer=true;
   const old=imports.find(r=>r.id===d.id), id=old?.id||"egen"+Date.now();
   let pdf=!!old?.pdf;
@@ -227,7 +264,8 @@ async function saveImport(steg,tolket){
       toast="Kunne ikke lagre PDF-en, så originalsidene er ikke tilgjengelige.";
     }
   }
-  const r={id,importert:true,pdf,tolket,navn:d.navn,deler:[{navn:"Oppskriften",enhet:"Rad",kopier:1,steg}]};
+  const r={id,importert:true,pdf,tolket,navn:d.navn,etter,deler:[{navn:"Oppskriften",enhet,kopier:1,steg}]};
+  if(old){delete progress[id];write("fm-fremdrift",progress)}
   imports=old?imports.map(x=>x.id===id?r:x):[...imports,r];
   if(!write("fm-import",imports)) toast="Kunne ikke lagre i denne nettleseren. Oppskriften forsvinner når siden lukkes.";
   draft=null;location.hash=(tolket?"hekle-":"pdf-")+id;

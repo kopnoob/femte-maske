@@ -20,7 +20,7 @@ const hjerteTekst=r=>"1 lm, snu, "+hjerteRad(r).map(([f,n])=>`${n} fm ${f==="gul
 
 /* Når ekte bilder finnes: legg filen i en mappe "bilder" og sett f.eks. bilde:"bilder/grytelapp.jpg" */
 const R = [
-{ id:"grytelapp", bilde:null, navn:"Grytelappen Ruteplass", pris:39, nivaa:"Lett", tid:"3–4 timer", farge:"#e8b23a",
+{ id:"grytelapp", smak:3, bilde:null, navn:"Grytelappen Ruteplass", pris:39, nivaa:"Lett", tid:"3–4 timer", farge:"#e8b23a",
   kort:"Dobbel grytelapp med innheklet hjerte på begge sider. Fin øvelse i fargeskift.",
   mal:"Ca. 20 × 20 cm", garn:"Bomull (50 g = ca. 85 m): 100 g gul og 50 g mørkeblå", nal:"4,5 mm",
   fasthet:"15 fm og 17 rader = 10 × 10 cm", annet:"Stoppenål",
@@ -50,7 +50,7 @@ const R = [
     S("Brett stykket så første og siste rad møtes. Hekle dem sammen med kjm.",{m:36}),
     S("Tre en dobbel tråd gjennom kantmaskene i den ene enden (toppen). Stram godt og fest."),
     S("Vreng lua, fest endene og brett opp ca. 6 cm nederst.")])]},
-{ id:"hval", bilde:null, navn:"Hvalen Knut", pris:69, nivaa:"Middels", tid:"3–4 timer", farge:"#3657b5",
+{ id:"hval", smak:3, bilde:null, navn:"Hvalen Knut", pris:69, nivaa:"Middels", tid:"3–4 timer", farge:"#3657b5",
   kort:"Liten, rund amigurumihval med halefinne. Passer i en barnehånd.",
   mal:"Ca. 10 cm lang", garn:"Bomull (50 g = ca. 80 m): 50 g blå", nal:"3,5 mm",
   fasthet:"Ca. 20 fm = 10 cm. Hekle tett, så fyllet ikke synes", annet:"2 sikkerhetsøyne (8 mm), fiberfyll, maskemarkør, stoppenål. Til barn under 3 år: brodér øynene i stedet",
@@ -96,7 +96,7 @@ const R = [
     T(2,3,"1 fm i hver m.",{m:72}),
     T(4,4,"12 fm, 50 lm, hopp over 18 m, 18 fm, 50 lm, hopp over 18 m, 6 fm.",{m:136}),
     T(5,6,"1 fm i hver fm og i hver lm.",{m:136,p:{6:"Avslutt med 1 kjm og fest endene."}})])]},
-{ id:"sjal", bilde:null, navn:"Sjalet Havbris", pris:79, nivaa:"Middels", tid:"12–15 timer", farge:"#a8486e",
+{ id:"sjal", smak:1, bilde:null, navn:"Sjalet Havbris", pris:79, nivaa:"Middels", tid:"12–15 timer", farge:"#a8486e",
   kort:"Trekantsjal hekles ovenfra og ned. Rolig mønster til lange kvelder.",
   mal:"Ca. 110 cm bredt og 70 cm dypt før blokking", garn:"Ullblanding (50 g = ca. 110 m): 300 g", nal:"4,5 mm",
   fasthet:"16 st og 8 rader = 10 × 10 cm", annet:"Stoppenål. Blokking anbefales",

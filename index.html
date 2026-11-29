@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Femte Maske</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#a8486e">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap">
 <style>
@@ -145,7 +149,9 @@ textarea,input{display:block;width:100%;margin-top:6px;padding:12px;border-radiu
   .lefty .now{order:2}
 }
 .switch{display:inline-flex;align-items:center;min-height:48px;padding:8px 16px;border-radius:14px;background:var(--shell);font-weight:600;text-decoration:none}
-.pencils{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding-block:10px}
+.pencils{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding-block:7px}
+.pens{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.pens button{flex:none;white-space:nowrap}
 .arkwrap{min-width:0}
 /* Arket er alltid lyst, som en utskrift */
 .arkwrap{overflow:hidden}
@@ -163,8 +169,63 @@ textarea,input{display:block;width:100%;margin-top:6px;padding:12px;border-radiu
 .ink polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .ink .blyant{stroke:#2f343c;stroke-width:2.5}
 .ink .tusj{stroke:#ffd800;stroke-width:20;opacity:.4}
-.arkwrap:not(.bla) .paper{touch-action:none;-webkit-user-select:none;user-select:none;cursor:crosshair}
-.pencils .ord{flex-basis:100%;margin:0}
+.arkwrap.finger:not(.bla) .paper{touch-action:none;-webkit-user-select:none;user-select:none;cursor:crosshair}
+.pencils .ord{position:absolute;top:100%;left:0;margin:0;max-width:100%;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 14px;pointer-events:none}
+.pencils .ord:empty{display:none}
+.work .paper .box.neste{outline:4px solid #c2185b;outline-offset:2px}
+.paper .eget{color:#2b4272}
+.paper .mellom{font-weight:600}
+.arbeid header,.arbeid footer{display:none}
+.arbeid .work{padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:24px}
+.tittel{display:flex;align-items:center;gap:12px;min-width:0}
+.workhead{align-items:center}
+.work summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}
+.work summary::before{content:"▸";font-size:1.2em}
+.work details[open]>summary::before{content:"▾"}
+@media (max-width:600px){
+  .trinn .mini,.trinn .now>.ord,.trinn .stripe+.ord,.trinn progress+.ord{display:none}
+  .trinn h1{font-size:1.15rem}
+  .trinn .workhead{flex-wrap:nowrap;gap:8px}
+  .trinn .switch{padding:6px 10px;font-size:.85rem}
+  .trinn .now{padding:10px}
+  .trinn .where strong{font-size:1.7rem}
+  .trinn .instr{font-size:1.1rem;margin-top:4px;line-height:1.5}
+  .trinn .counter output{font-size:1.6rem;line-height:1.2}
+  .trinn .counter>span{font-size:.85rem}
+  .work.trinn .big{min-height:60px}
+}
+@media (min-width:900px) and (max-height:900px){
+  .trinn .now>.ord,.trinn progress+.ord{display:none}
+  .trinn .instr{margin-top:4px}
+  .trinn .counter output{font-size:1.8rem;line-height:1.2}
+}
+.work.trinn .big{position:sticky;bottom:max(8px,env(safe-area-inset-bottom,0px));z-index:3;min-height:68px;box-shadow:var(--shadow)}
+.trinn .toolbar{margin-top:4px}
+.trinn .now{padding:16px}
+.trinn .instr{line-height:1.65}
+.trinn progress{margin-top:8px}
+.trinn .counters{margin-block:8px}
+.trinn .counter{padding:8px}
+.trinn .counter output{font-size:2.2rem}
+.stripe{display:flex;gap:3px;margin-top:10px}
+.work .stripe button{min-width:48px;padding:6px 2px;font-size:.85rem;line-height:1.2;border:2px solid #8a8f98}
+.work .stripe button b{display:block;font-size:1.15rem}
+.work .stripe .gul{background:#f0c04a;color:#1d2a38}
+.work .stripe .blaa{background:#2b4272;color:#fff}
+#figur .diagram{background:#fffdf7;color:#1d2a38;border-radius:14px;padding:10px}
+#figur .diagram svg{max-height:30dvh}
+.resume{display:flex;gap:16px;align-items:center;background:var(--surface);border-radius:22px;padding:14px 18px;margin-top:8px;text-decoration:none;box-shadow:var(--shadow)}
+.resume>div:last-child{flex:1;min-width:0}
+.resume strong,.resume span{display:block}
+.resume progress,.item progress{margin-top:4px;display:block;height:8px}
+.item{display:flex;gap:12px;align-items:center;text-decoration:none;flex:1}
+.item .mini{flex:none;width:72px}
+.item>span:last-child{flex:1}
+.welcome{background:var(--surface);border:2px solid var(--accent);border-radius:22px;padding:20px}
+.welcome h2{font-size:1.6rem}
+.backup{margin-top:40px}
+.check{display:flex;gap:10px;align-items:center;font-weight:400}
+.check input{width:24px;height:24px;margin:0}
 .paper.pdf{padding:0;background:#fff}
 .paper.pdf li{padding:0;border-bottom:8px solid #d8d4c8}
 .paper.pdf canvas{display:block;width:100%;height:auto}
@@ -177,7 +238,7 @@ textarea,input{display:block;width:100%;margin-top:6px;padding:12px;border-radiu
 .motiv figcaption{font-size:.85rem;color:var(--muted);text-align:center}
 .diagram{margin:8px auto;max-width:520px}
 .diagram figcaption{font-size:.85rem;color:var(--muted);margin-top:8px}
-.mini{width:112px;border-radius:12px;overflow:hidden;line-height:0}
+.mini{width:72px;border-radius:12px;overflow:hidden;line-height:0}
 .import{padding-block:24px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin-block:16px}
 .file{margin-top:16px}
@@ -185,12 +246,13 @@ textarea,input{display:block;width:100%;margin-top:6px;padding:12px;border-radiu
 @media print{
   @page{size:A4;margin:12mm}
   :root,body{background:#fff!important;padding:0!important}
-  header,footer,.workhead,.pencils,.ink{display:none!important}
+  header,footer,.workhead,.pencils,.paper:not(.med-merker) .ink,.paper:not(.med-merker) .eget{display:none!important}
   .wrap{max-width:none;padding:0!important}
   .work{padding:0}
   .arkwrap{height:auto!important;overflow:visible!important}
   .paper{transform:none!important;margin:0 auto!important;width:100%!important;max-width:700px;padding:0!important;box-shadow:none!important;background:#fff!important;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .paper h3{break-after:avoid}
+  .work .paper .box{min-width:28px!important;min-height:28px!important;font-size:10px;outline:0!important}
   .paper li{break-inside:avoid;padding:5px 0}
   .diagram .na{display:none}
   .boxes{display:inline-flex;margin-right:18px}
@@ -198,7 +260,7 @@ textarea,input{display:block;width:100%;margin-top:6px;padding:12px;border-radiu
   .space{height:90px}
   .paper .motiv{max-width:260px;margin-block:6px}
   .paper .diagram{max-width:440px}
-  .work .paper .box,.work .paper .box.on{min-width:24px;min-height:24px;border:1px solid #555;border-radius:4px;background:#fff!important;color:#555!important;font-size:10px}
+  .work .paper:not(.med-merker) .box,.work .paper:not(.med-merker) .box.on,.work .paper .box:not(.on){min-width:24px;min-height:24px;border:1px solid #555;border-radius:4px;background:#fff!important;color:#555!important;font-size:10px}
   .paper.pdf li{border:0;padding:0;break-after:page}
   .paper.pdf li:last-child{break-after:auto}
   .paper.pdf canvas{max-height:270mm;width:auto;max-width:100%;margin:0 auto}
@@ -244,8 +306,14 @@ const app=document.getElementById("app");
 const find=id=>R.find(r=>r.id===id);
 const sum=()=>cart.reduce((a,id)=>a+find(id).pris,0);
 
+const view=r=>{const v=progress[r.id]?.vis;return `#${v==="trinn"&&owned.includes(r.id)?"trinn":v==="pdf"||r.tolket===false?"pdf":"hekle"}-${r.id}`};
+function resume(){
+  const r=[...owned.map(find),...imports].filter(r=>percent(r)>0&&percent(r)<100).sort((a,b)=>(progress[b.id].sist||0)-(progress[a.id].sist||0))[0];
+  if(!r) return "";
+  return `<a class="resume" href="${view(r)}">${r.importert?"":`<div class="mini">${art(r)}</div>`}<div><strong>Fortsett: ${esc(r.navn)}</strong><span>${esc(nesteRad(r))} · ${percent(r)} %</span><progress max="100" value="${percent(r)}"></progress></div></a>`;
+}
 function home(){
-  return `<section class="hero"><div>
+  return `${resume()}<section class="hero"><div>
     <h1>Hekleoppskrifter som går opp, maske for maske</h1>
     <p>Fem oppskrifter på norsk, med maskeantall etter hver omgang så du alltid vet at du er på rett vei.</p>
     <div class="actions"><button class="btn" data-scroll>Se oppskriftene</button></div></div>
@@ -273,13 +341,14 @@ function product(r){
   const has=owned.includes(r.id), inCart=cart.includes(r.id);
   const part=(p,l)=>`<h3>${p.navn}${p.kopier>1?` (hekle ${p.kopier} like)`:""}</h3><ol>${l.map(x=>`<li>${x.fra?`<strong>${label(p,x)}:</strong> `:""}${x.farge&&x.fra?x.farge+". ":""}${x.tekst}${typeof x.m==="number"?` (${x.m}${x.enhetM?" "+x.enhetM:""})`:""}${x.p?" "+Object.entries(x.p).map(([n,t])=>`<em>${p.enhet} ${n}: ${t}</em>`).join(" "):""}${typeof x.m==="function"?` <em>Hver rad øker med 6 st: ${[2,10,20,30,40].map(n=>`rad ${n} = ${x.m(n)}`).join(", ")}.</em>`:""}</li>`).join("")}</ol>`;
   const body=has ? r.deler.map(p=>part(p,p.steg)).join("")
-    : part(r.deler[0], r.deler[0].steg.slice(0,2))+`<div class="lockbox"><strong>Resten av oppskriften og hekleverktøyene åpnes når du har kjøpt den.</strong>${buyBtn(r,inCart)}</div>`;
+    : part(r.deler[0], r.deler[0].steg.slice(0,r.smak||2))+`<div class="lockbox"><strong>Resten av oppskriften og hekleverktøyene åpnes når du har kjøpt den.</strong>${buyBtn(r,inCart)}</div>`;
   return `<p><a href="#hjem">← Alle oppskrifter</a></p>
+  ${has&&justBought?`<div class="welcome"><h2>Takk! Oppskriften er din.</h2><ul><li>På <b>arket</b> krysser du av i rutene og tegner som på papir.</li><li><b>Én rad om gangen</b> teller masker og minner deg på det som skal skje.</li><li>Alt huskes på denne enheten. Ta sikkerhetskopi under Mine kjøp.</li></ul></div>`:""}
   <div class="product"><div class="frame">${art(r)}</div><div>
     <div class="meta"><span class="chip">${r.nivaa}</span><span class="chip">${r.tid}</span></div>
     <h1>${r.navn}</h1><p class="lead">${r.kort}</p>
     <dl><dt>Mål</dt><dd>${r.mal}</dd><dt>Garn</dt><dd>${r.garn}</dd><dt>Heklenål</dt><dd>${r.nal}</dd><dt>Fasthet</dt><dd>${r.fasthet}</dd><dt>Annet</dt><dd>${r.annet}</dd></dl>
-    <div class="buy">${has?`<p class="pick">${percent(r)?`Fortsett heklingen (${percent(r)} % ferdig)`:"Velg hvordan du vil hekle"}. Du kan bytte når som helst.</p><a class="btn" href="#hekle-${r.id}">Hele arket</a><a class="btn ghost" href="#trinn-${r.id}">Én rad om gangen</a>`:`<b>kr ${r.pris}</b>${buyBtn(r,inCart)}`}</div>
+    <div class="buy">${has?`<p class="pick">${percent(r)?`Fortsett heklingen (${percent(r)} % ferdig)`:"Velg hvordan du vil hekle"}. Du kan bytte når som helst.</p><a class="btn" href="#hekle-${r.id}">Hele arket</a><a class="btn ghost" href="#trinn-${r.id}">Én rad om gangen</a>`:`<b>kr ${r.pris}</b>${buyBtn(r,inCart)}<a class="btn ghost" href="#hekle-${r.id}">Prøv arket gratis</a>`}</div>
   </div></div>
   <section class="sheet"><div class="inner"><h2>${has?"Oppskriften":"Smakebit"}</h2><figure class="motiv">${art(r)}</figure><p class="note">${FORK}</p>${body}</div></section>`;
 }
@@ -297,26 +366,30 @@ function cartView(){
 function mine(){
   const list=owned.map(find);
   return `<div class="narrow"><h2>${justBought?"Takk! Oppskriftene er åpnet":"Mine kjøp"}</h2>
-  ${list.length?list.map(r=>`<div class="row"><a href="#oppskrift-${r.id}">${r.navn}</a><a class="btn ghost" href="#hekle-${r.id}">${percent(r)?`Fortsett (${percent(r)} %)`:"Start"}</a></div>`).join("")+`<p><button class="link" data-reset>Nullstill demoen</button></p>`
-   :`<p class="note">Du har ikke kjøpt noen oppskrifter ennå.</p><a class="btn" href="#hjem">Se oppskriftene</a>`}</div>`;
+  ${list.length?list.map(r=>`<div class="row"><a class="item" href="#oppskrift-${r.id}"><span class="mini">${art(r)}</span><span>${r.navn}<progress max="100" value="${percent(r)}" aria-label="Fremdrift"></progress></span></a><a class="btn ghost" href="${view(r)}">${percent(r)?`Fortsett (${percent(r)} %)`:"Start"}</a></div>`).join("")+`<p><button class="link" data-reset>Nullstill demoen</button></p>`
+   :`<p class="note">Du har ikke kjøpt noen oppskrifter ennå.</p><a class="btn" href="#hjem">Se oppskriftene</a>`}
+  <h3 class="backup">Sikkerhetskopi</h3><p class="note">Kjøp, fremdrift, notater og tegninger lagres bare på denne enheten. Lagre en kopi, så kan du hente den inn på en annen. PDF-filene dine er ikke med i kopien.</p>
+  <div class="actions"><button class="btn ghost" data-backup>Lagre sikkerhetskopi</button></div><label class="file">Hent inn en kopi<input type="file" id="kopi-fil" accept="application/json,.json"></label><p id="kopi-melding" role="status"></p></div>`;
 }
 
 function render(move){
   const h=location.hash.slice(1)||"hjem";
   const ark=h.startsWith("hekle-"), pdf=h.startsWith("pdf-");
+  document.body.classList.toggle("arbeid",ark||pdf||h.startsWith("trinn-"));
   if(ark||pdf||h.startsWith("trinn-")){
     const id=h.slice(h.indexOf("-")+1);
     if(!pdf&&recipe(id)?.tolket===false){location.replace("#pdf-"+id);return}
     document.querySelectorAll("[data-nav]").forEach(a=>a.removeAttribute("aria-current"));
     document.getElementById("count").textContent=cart.length;
     if(ark||pdf){W=null}else{A=null}
-    if(ark||pdf?openSheet(id,pdf):openWork(id)){if(move){scrollTo(0,0);app.focus({preventScroll:true})}return}
+    if(ark||pdf?openSheet(id,pdf):openWork(id)){justBought=false;if(move){scrollTo(0,0);app.focus({preventScroll:true})}return}
+    document.body.classList.remove("arbeid");
     location.replace("#"+(find(id)?"oppskrift-"+id:recipe(id)?"importer":"hjem"));return;
   }
   closeWork();A=null;
   const r=h.startsWith("oppskrift-")&&find(h.slice(10));
   app.innerHTML=r?product(r):h==="kurv"?cartView():h==="mine"?mine():h==="importer"?importView():home();
-  if(h!=="mine") justBought=false;
+  if(h!=="mine"&&!r) justBought=false;
   document.getElementById("count").textContent=cart.length;
   document.querySelectorAll("[data-nav]").forEach(a=>a.dataset.nav===h?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   if(move){scrollTo(0,0);app.focus({preventScroll:true})}
@@ -327,8 +400,10 @@ document.addEventListener("click",e=>{
   if("scroll" in d){document.getElementById("liste").scrollIntoView({behavior:"smooth"});return}
   if(d.add&&!cart.includes(d.add)&&!owned.includes(d.add)) cart.push(d.add);
   else if(d.remove) cart=cart.filter(id=>id!==d.remove);
-  else if("pay" in d){owned=[...new Set([...owned,...cart])];cart=[];justBought=true;save();location.hash="mine";return}
-  else if("reset" in d){owned=[];cart=[];R.forEach(r=>delete progress[r.id]);write("fm-fremdrift",progress)}
+  else if("pay" in d){const one=cart.length===1?cart[0]:null;owned=[...new Set([...owned,...cart])];cart=[];justBought=true;save();location.hash=one?"oppskrift-"+one:"mine";return}
+  else if("backup" in d){backup();return}
+  else if("restore" in d){restore();return}
+  else if("reset" in d){owned=[];cart=[];R.forEach(r=>{delete progress[r.id];delete strokes[r.id]});write("fm-fremdrift",progress);write("fm-strok",strokes)}
   else return;
   save();render(false);
 });
@@ -336,6 +411,34 @@ document.addEventListener("click",e=>{
 <script src="verktoy.js"></script>
 <script src="diagram.js"></script>
 <script src="ark.js"></script>
-<script>addEventListener("hashchange",()=>render(true));render(false);</script>
+<script>
+/* Sikkerhetskopi: en vanlig JSON-fil. Ingenting sendes noe sted. */
+const KEYS=["fm-kjopt","fm-fremdrift","fm-strok","fm-import","fm-valg"];
+let pending=null;
+function backup(){
+  const data=Object.fromEntries(KEYS.map(k=>[k,read(k,null)]));
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"femte-maske",data})],{type:"application/json"}));
+  a.download="femte-maske-kopi.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function restore(){
+  if(!pending) return;
+  const ok=KEYS.every(k=>pending[k]==null||write(k,pending[k]));
+  if(ok) location.reload(); else document.getElementById("kopi-melding").textContent="Kunne ikke lagre i denne nettleseren.";
+}
+document.addEventListener("change",async e=>{
+  if(e.target.id!=="kopi-fil"||!e.target.files[0]) return;
+  const msg=document.getElementById("kopi-melding");
+  try{
+    const file=JSON.parse(await e.target.files[0].text());
+    if(file.app!=="femte-maske"||!file.data) throw 0;
+    pending=file.data;
+    msg.innerHTML='Kopien erstatter det som ligger her nå. <button class="btn" data-restore>Erstatt</button>';
+  }catch{msg.textContent="Filen er ikke en sikkerhetskopi fra Femte Maske."}
+  e.target.value="";
+});
+addEventListener("hashchange",()=>render(true));render(false);
+if("serviceWorker" in navigator&&window.self===window.top) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
 </body>
 </html>
